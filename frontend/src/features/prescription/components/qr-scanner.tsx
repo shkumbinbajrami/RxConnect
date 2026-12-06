@@ -19,5 +19,13 @@ export function QrScanner({ onScan, onClose }: { onScan: (token: string) => void
     }).then((scanner) => { controls = scanner; if (stopped) scanner.stop(); }).catch((cause: unknown) => { if (!stopped) setError(cause instanceof Error ? cause.message : 'Could not start camera.'); });
     return () => { stopped = true; controls?.stop(); };
   }, []);
-  return <div className="space-y-3 rounded-xl border border-emerald-200 bg-white p-4"><p className="font-medium">Scan the patient’s QR code</p><video ref={video} className="aspect-video w-full max-w-md rounded-lg bg-slate-900 object-cover" muted playsInline />{error && <Feedback message={error} />}<Button type="button" variant="outline" onClick={onClose}>Close camera</Button></div>;
+  return <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/30 p-4">
+    <div><p className="font-medium text-slate-900">Scan the patient’s QR code</p><p className="text-sm text-slate-600">Hold the QR code on the patient’s phone steady inside the frame. It’s read automatically.</p></div>
+    <div className="relative w-full max-w-md overflow-hidden rounded-xl bg-slate-900">
+      <video ref={video} className="aspect-video w-full object-cover" muted playsInline />
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true"><div className="size-40 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(15,23,42,0.35)]" /></div>
+    </div>
+    {error && <Feedback message={`${error} Allow camera access in your browser settings, or type the code instead.`} />}
+    <Button type="button" variant="outline" onClick={onClose}>Close camera</Button>
+  </div>;
 }

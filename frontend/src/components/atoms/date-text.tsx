@@ -1,5 +1,9 @@
-export function DateText({ value }: { value: string | null }) {
-  if (!value) return <>—</>;
+const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const dateOnlyFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+
+export function DateText({ value, dateOnly = false, fallback = '—' }: { value: string | null | undefined; dateOnly?: boolean; fallback?: string }) {
+  if (!value) return <>{fallback}</>;
   const date = new Date(value);
-  return <>{Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date)}</>;
+  if (Number.isNaN(date.getTime())) return <>{fallback}</>;
+  return <time dateTime={date.toISOString()}>{(dateOnly ? dateOnlyFormat : dateTime).format(date)}</time>;
 }

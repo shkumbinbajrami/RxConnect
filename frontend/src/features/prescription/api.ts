@@ -6,6 +6,7 @@ export const prescriptionKeys = { all: ['prescriptions'] as const, list: (userId
 export const listPrescriptions = () => apiRequest<Prescription[]>('/prescriptions');
 export const listVisitPrescriptions = (visitId: string) => apiRequest<Prescription[]>(`/prescriptions?visitId=${encodeURIComponent(visitId)}`);
 export const searchPrescriptions = (query: { page: number; limit?: number; search?: string; status?: string; visitId?: string }) => apiRequest<Page<Prescription>>(`/prescriptions?${listParams(query)}`);
+export const getPrescription = (id: string) => apiRequest<Prescription>(`/prescriptions/${id}`);
 export const createPrescription = (input: PrescriptionInput) => apiRequest<Prescription>('/prescriptions', { method: 'POST', body: JSON.stringify(input) });
 export const updatePrescription = (id: string, items: PrescriptionInput['items']) => apiRequest<Prescription>(`/prescriptions/${id}`, { method: 'PATCH', body: JSON.stringify({ items }) });
 export const issuePrescription = (id: string, expiresAt: string) => apiRequest<Prescription>(`/prescriptions/${id}/issue`, { method: 'POST', body: JSON.stringify({ expiresAt }) });

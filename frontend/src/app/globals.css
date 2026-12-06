@@ -140,4 +140,5 @@
   .data-table td::before { content: attr(data-label); flex: 0 0 38%; color: #64748b; font-size: 0.75rem; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: 0.025em; }
   .data-table td:last-child { padding-top: 0.75rem; border-top: 1px solid #e2e8f0; }
   .data-table td:last-child > * { margin-left: auto; }
+  .data-table td[data-label=""] { display: none; }
 }

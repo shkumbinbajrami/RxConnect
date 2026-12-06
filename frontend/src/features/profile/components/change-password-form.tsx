@@ -54,6 +54,6 @@ export function ChangePasswordForm() {
     <FormField label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required />
     {codeRequired && <FormField label="Security code" name="securityCode" inputMode="numeric" autoComplete="one-time-code" value={nonce} onChange={(event) => setNonce(event.target.value)} required hint="Check your account email for the code." />}
     {errorMessage && <Feedback message={errorMessage} />}{message && <Feedback message={message} tone="success" />}
-    <Button type="submit" disabled={pending || (codeRequired && !nonce.trim())} className="bg-emerald-700 hover:bg-emerald-800">{pending && <LoaderCircle className="size-4 animate-spin" />} Change password</Button>
+    <Button type="submit" disabled={pending || (codeRequired && !nonce.trim())} className="w-full sm:w-auto">{pending && <LoaderCircle className="size-4 animate-spin" />} Change password</Button>
   </form>;
 }

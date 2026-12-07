@@ -20,6 +20,7 @@ import type { CurrentUser } from '@/features/auth/types';
 import { displayName, profileCompletion, profileOf, roleNames } from '@/features/auth/display-name';
 import { searchVisits, visitKeys } from '@/features/visit/api';
 import { searchPrescriptions, searchPharmacyDispenses, prescriptionKeys } from '@/features/prescription/api';
+import { PatientPrescriptionDrawer } from '@/features/prescription/components/patient-prescription-drawer';
 import { medicineSummary } from '@/features/prescription/utils';
 import { searchStock, stockKeys } from '@/features/pharmacy-stock/api';
 import { searchMedicines, medicineKeys } from '@/features/medicine/api';
@@ -139,9 +140,14 @@ function DoctorOverview({ user }: { user: CurrentUser }) {
 }
 
 function PatientOverview({ user }: { user: CurrentUser }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const active = useQuery({ queryKey: [...prescriptionKeys.list(user.id), 'overview', 'ISSUED'], queryFn: () => searchPrescriptions({ page: 1, limit: 4, status: 'ISSUED' }) });
   const upcoming = useQuery({ queryKey: [...visitKeys.list(user.id), 'overview', 'PLANNED'], queryFn: () => searchVisits({ page: 1, limit: 1, status: 'PLANNED' }) });
   const allVisits = useQuery({ queryKey: [...visitKeys.list(user.id), 'overview', 'all'], queryFn: () => searchVisits({ page: 1, limit: 1 }) });
+  const readyToCollect = (active.data?.items ?? []).filter(
+    (prescription) => prescription.expiresAt && new Date(prescription.expiresAt) > new Date(),
+  );
+  const selected = readyToCollect.find((prescription) => prescription.id === selectedId) ?? null;
 
   return <>
     <div className="grid gap-4 sm:grid-cols-3">
@@ -150,16 +156,17 @@ function PatientOverview({ user }: { user: CurrentUser }) {
       <StatTile label="All visits" hint="Your visit history" query={allVisits} href="/patient/visits" icon={CalendarDays} tone="amber" />
     </div>
     <Panel title="Ready to collect" description="Show the code or QR at any pharmacy to collect your medicines." action={<Button nativeButton={false} render={<Link href="/patient/prescriptions" />} variant="ghost" size="sm">All prescriptions <ArrowRight className="size-4" /></Button>}>
-      {active.isPending ? <ListSkeleton /> : active.isError || active.data.items.length === 0
-        ? <ListEmpty icon={ClipboardList} text="You have no active prescriptions right now." />
-        : <ul className="divide-y divide-slate-100">{active.data.items.map((prescription) => <li key={prescription.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
+      {active.isPending ? <ListSkeleton /> : active.isError || readyToCollect.length === 0
+        ? <ListEmpty icon={ClipboardList} text="You have no prescriptions ready to collect right now." />
+        : <ul className="divide-y divide-slate-100">{readyToCollect.map((prescription) => <li key={prescription.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
           <span className="min-w-0">
             <span className="block truncate font-medium text-slate-900">{medicineSummary(prescription.items)}</span>
             <span className="block text-xs text-slate-500">From {prescription.doctor.fullName || 'your doctor'} · expires <DateText value={prescription.expiresAt} dateOnly /></span>
           </span>
-          <Button nativeButton={false} render={<Link href={`/patient/prescriptions?open=${prescription.id}`} />} size="sm"><QrCode className="size-4" /> Show code</Button>
+          <Button type="button" size="sm" onClick={() => setSelectedId(prescription.id)}><QrCode className="size-4" /> Show code</Button>
         </li>)}</ul>}
     </Panel>
+    <PatientPrescriptionDrawer prescription={selected} onClose={() => setSelectedId(null)} />
   </>;
 }
 
